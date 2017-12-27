@@ -30,3 +30,30 @@ sudo apt autoremove
 ```
 
 ## Build GridPACK from Source
+A few more packages will be necessary to build GridPACK from source. Install them with
+```
+sudo apt-get install git build-essential devscripts equivs
+```
+Clone the GridPACK source:
+```
+git clone https://github.com/GridOPTICS/GridPACK.git
+cd GridPACK
+git submodule update --init
+```
+All the [GridPACK prerequisites](https://www.gridpack.org/wiki/index.php/Software_Required_to_Build_GridPACK) packages can be installed using the packaging information in the source:
+```
+sudo mk-build-deps -i
+```
+This will make and install a virtual package called ```gridpack-build-deps``` with all the dependencies needed to build GridPACK.  Configure and build GridPACK using the recipe for `gridpackvm` in `example_configuration.sh`:
+```
+mkdir src/build
+cd src/build
+bash ../example_configuration.sh gridpackvm
+make 
+make test
+```
+The required packages can be removed if no longer need using
+```
+sudo apt-get purge gridpack-build-deps
+sudo apt autoremove
+```
