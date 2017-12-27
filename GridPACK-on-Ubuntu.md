@@ -40,7 +40,7 @@ git clone https://github.com/GridOPTICS/GridPACK.git
 cd GridPACK
 git submodule update --init
 ```
-All the [GridPACK prerequisites](https://www.gridpack.org/wiki/index.php/Software_Required_to_Build_GridPACK) packages can be installed using the packaging information in the source:
+All the [GridPACK prerequisites](https://www.gridpack.org/wiki/index.php/Software_Required_to_Build_GridPACK) packages can be installed using the packaging information in the source. Run this command in the top directory of the cloned repository:
 ```
 sudo mk-build-deps -i
 ```
