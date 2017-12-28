@@ -52,7 +52,31 @@ bash ../example_configuration.sh gridpackvm
 make 
 make test
 ```
-The required packages can be removed if no longer need using
+Or, modify this configuration recipe to fit your needs:
+```
+CC=gcc
+CXX=g++
+export CC CXX
+
+cmake \
+    -D PETSC_DIR:STRING="/usr/lib/petscdir/3.6.2" \
+    -D PETSC_ARCH:STRING="x86_64-linux-gnu-real" \
+    -D PARMETIS_DIR:PATH="/usr" \
+    -D GA_EXTRA_LIBS:STRING="-lscalapack-openmpi -lblacsCinit-openmpi -lblacs-openmpi -llapack -lblas -lgfortran" \
+    -D MPI_CXX_COMPILER:STRING="mpicxx" \
+    -D MPI_C_COMPILER:STRING="mpicc" \
+    -D MPIEXEC:STRING="mpiexec" \
+    -D MPIEXEC_MAX_NUMPROCS:STRING="2" \
+    -D GRIDPACK_TEST_TIMEOUT:STRING=20 \
+    -D USE_GLPK:BOOL=ON \
+    -D GLPK_ROOT_DIR:PATH="/usr" \
+    -D BUILD_SHARED_LIBS:BOOL=OFF \
+    -D CMAKE_INSTALL_PREFIX:PATH="$HOME/gridpack" \
+    -D CMAKE_VERBOSE_MAKEFILE:BOOL=TRUE \
+    ..
+```
+
+If no longer needed, the required packages can be removed using
 ```
 sudo apt-get purge gridpack-build-deps
 sudo apt autoremove
