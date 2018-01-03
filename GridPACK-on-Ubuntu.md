@@ -1,5 +1,16 @@
 # GridPACK on Ubuntu 16.04 LTS
-GridPACK is relatively easy to build or install on an [Ubuntu Linux](https://www.ubuntu.com/) system.  Working packages for [GridPACK prerequisites](https://www.gridpack.org/wiki/index.php/Software_Required_to_Build_GridPACK) are available from standard repositories.  Currently, the description below work only with Ubuntu 16.04 which is the current long term support (LTS) release. 
+GridPACK is relatively easy to build or install on an
+[Ubuntu Linux](https://www.ubuntu.com/) system.  Working packages for
+[GridPACK prerequisites](https://www.gridpack.org/wiki/index.php/Software_Required_to_Build_GridPACK)
+are available from standard repositories.  Currently, the description
+below work only with Ubuntu 16.04 which is the current long term
+support (LTS) release.  If you are installing Ubuntu on a system or
+virtual machine, download the
+[16.04 LTS Desktop distribution](https://www.ubuntu.com/download/desktop)
+and follow the
+[installation instructions](https://tutorials.ubuntu.com/tutorial/tutorial-install-ubuntu-desktop#0). 
+
+
 ## GridPACK Binary Package Installation
 If you do not need to modify the GridPACK source, e.g. just use the GridPACK example applications or build your own application, you can install the binary package from the [GridPACK PPA](https://launchpad.net/~wperkins/+archive/ubuntu/gridpack-ppa).  Add the PPA to your system, and install GridPACK with
 ```
