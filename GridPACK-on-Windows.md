@@ -3,6 +3,23 @@ specific system.  Perhaps, it will be a useful guide for building on
 another system.  
 
 
+# Table of Contents
+
+   * [Key Things](#key-things)
+   * [System Preparation](#system-preparation)
+   * [Build System Description](#build-system-description)
+      * [Compiler Identification](#compiler-identification)
+   * [Build Prerequisite Libraries](#build-prerequisite-libraries)
+      * [Boost](#boost)
+      * [Global Arrays](#global-arrays)
+      * [METIS and ParMETIS](#metis-and-parmetis)
+      * [Required PETSc Dependencies](#required-petsc-dependencies)
+         * [BLAS and LAPACK (CLAPACK)](#blas-and-lapack-clapack)
+         * [Suitesparse](#suitesparse)
+         * [SuperLU_DIST](#superlu_dist)
+      * [PETSc](#petsc)
+   * [Build GridPACK](#build-gridpack)
+   * [Notes](#notes)
 
 # Key Things 
 
