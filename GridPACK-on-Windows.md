@@ -609,13 +609,46 @@ Notes:
     
 # Build GridPACK 
 
+  * Clone Windows port branch of GridPACK from Githup
+    ```
+    git clone -b windoze2 https://github.com/wperkins/GridPACK.git
+    ```
+  * Configure
+    ```
+    cmake -Wdev --debug-trycompile ^
+        -G "Visual Studio 14 2015 Win64" ^
+        -D USE_PROGRESS_RANKS:BOOL=OFF ^
+        -D BOOST_ROOT:PATH=%prefix% ^
+        -D Boost_USE_STATIC_LIBS:BOOL=ON ^
+        -D BOOST_INCLUDEDIR=%prefix%\include\boost-1_68 ^
+        -D PETSC_DIR="%prefix%\src\petsc-3.10.5" ^
+        -D PETSC_ARCH="mswin-c++-real" ^
+        -D GA_DIR:PATH="%prefix%" ^
+        -D PARMETIS_DIR:PATH="%prefix%" ^
+        -D PARMETIS_INCLUDE_DIR:PATH="%prefix%\include" ^
+        -D PARMETIS_LIB_DIR:PATH="%prefix%\lib" ^
+        -D MPIEXEC_MAX_NUMPROCS:STRING="2" ^
+        -D GRIDPACK_TEST_TIMEOUT:STRING=20 ^
+        ..
+    ```
 
+  * Build
+    ```
+    cmake --build . --config Release -j
+    ```
+  * Run unit tests
+    ```
+    ctest -C Release
+    ```
 
 # Notes
+
   * CMake refuses to use `/MD` with `try_compile()` and instead uses
     `/MDd`.  This requires the use of `CMAKE_USER_MAKE_RULES_OVERRIDE`
     to change the `CMAKE_<lang>_DEBUG` flag initialization.  This will
     enable `FindPETSC` and `FindGA` to work.  
+  * This build was for static libraries. A shared library build was
+    not attempted.  
 
 [^1]: The value of an environment or batch script variable is obtained
 by placing the name between `%`. 
