@@ -59,7 +59,7 @@ build [GridPACK](https://www.gridpack.org/) on Windows:
     to have special permissions ("Developer"?). Administrator
     privileges may also be necessary for some tasks. 
     
-  * In these instructions, everything is done from a Command Prompt or
+  * In this build, everything is done from a Command Prompt or
     shell. Use a 64-bit Visual Studio command prompt, which should be
     available from the Start Menu. If your version of Visual Studio
     has more than one type of Command Prompt, use the "Developer"
@@ -142,21 +142,22 @@ installed in the normal Windows way:
     archives natively. [7-Zip](https://www.7-zip.org/) also handles
     these archive types.
     
+  * [GIT](https://git-scm.com/)
+
+    Git is used to obtaining the [GridPACK](https://www.gridpack.org/)
+    and other code from the Github repository.  It also supplies a
+    Linux-like command prompt, that is easier to use than
+    [Cygwin](https://www.cygwin.com)'s, with some necessary Linux
+    commands, like `patch` and `tar`.
+
   * (optional)
     [MS-MPI Debugger Extension](https://www.microsoft.com/en-us/download/details.aspx?id=39964)
-    is useful for debugging problem with parallel programs.
+    is useful for debugging problems with parallel programs.
 
-  * (optional) [GIT](https://git-scm.com/)
-
-    Git is used to obtaining the GridPACK and other code from the
-    Github repository.  It also supplies a Linux-like command prompt,
-    that is easier to use than [Cygwin](https://www.cygwin.com)'s,
-    with some necessary Linux commands, like `patch` and `tar`.
-[GridPACK](https://www.gridpack.org/)
 
 # Build System Description
 
-These instructions were produced while building on a single system.  
+This build was done on a specific system.  
 
 Batch files and shells scripts used to build GridPACK and its
 dependencies on this system are in the source repository.
@@ -166,16 +167,20 @@ necessary.
 
 ## Compiler Identification
 
-
-
+The first compiler found by the Command Prompt is the one used by the
+Boost and PETSc build systems. To verify its location and version, 
 ```
+C:\>where cl
+C:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\bin\amd64\cl.exe
+C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\bin\cl.exe
 C:\>cl
 Microsoft (R) C/C++ Optimizing Compiler Version 19.00.24210 for x64
 Copyright (C) Microsoft Corporation.  All rights reserved.
 
 usage: cl [ option... ] filename... [ /link linkoption... ]
 ```
-
+This shows that the first compiler found is from MSVC 14 and its
+version is `19.00.24210`.
 
 ```
 C:\>cmake --help
@@ -413,20 +418,105 @@ is described [here](http://icl.cs.utk.edu/lapack-for-windows/clapack).
 
 The [Suitesparse](http://faculty.cse.tamu.edu/davis/suitesparse.html)
 provides the KLU serial direct sparse linear solver, which is a good
-choice for some GridPACK applications.  Obtain the source for a
-variant suitable for Windows 
-[here](https://github.com/jlblancoc/suitesparse-metis-for-windows).
+choice for some GridPACK applications.  
+
+  * Obtain the source for a variant suitable for Windows from
+    [here](https://github.com/jlblancoc/suitesparse-metis-for-windows). 
+    
+  * Configure, build, and install
+    ```
+    set GridPACKDir="C:/Users/D3G096/gridpack"
+    set CFLAGS="/MD"
+    set CXXFLAGS="/MD"
+    cmake -Wdev ^
+         -G "Visual Studio 14 2015 Win64" ^
+         -D BUILD_METIS:BOOL=NO ^
+         -D LAPACK_DIR:PATH="%GridPACKDir%" ^
+         -D BLAS_DIR:PATH="%GridPACKDir%" ^
+         -D LAPACK_LIBRARIES:STRING="%GridPACKDir%/lib/lapack.lib" ^
+         -D BLAS_LIBRARIES:STRING="%GridPACKDir%/lib/blas.lib;%GridPACKDir%/lib/libf2c.lib" ^
+         -D CMAKE_INSTALL_PREFIX:PATH="%GridPACKDir%" ^
+         ..
+     cmake --build . --config Release
+     cmake --build . --target install --config Release
+     ```
+     Note that *forward* slashes (`/`) are required in `%GridPACKDir%`
+     instead of back slashes (`\`) for the Suitesparse CMake
+     configuration.  This seems to be the only package bothered by
+     that.  
+
+Notes:
+
+  * Some building hints are available [here](https://github.com/jlblancoc/suitesparse-metis-for-windows)
 
 ### SuperLU_DIST
 
- [SuperLU_DIST]() is needed so a parallel direct linear solver is avaialble
-to GridPACK Do not simply download the latest version of SuperLU_DIST. This will
+[SuperLU_DIST](https://github.com/xiaoyeli/superlu_dist) is needed so
+a parallel direct linear solver is available 
+in GridPACK via [PETSc](https://www.mcs.anl.gov/petsc/index.html).  A
+specific [SuperLU_DIST](https://github.com/xiaoyeli/superlu_dist)
+revision is required by
+[PETSc](https://www.mcs.anl.gov/petsc/index.html) depending on the
+[PETSc](https://www.mcs.anl.gov/petsc/index.html) version.  Here,
+[PETSc](https://www.mcs.anl.gov/petsc/index.html) version 3.10.5 is
+being used, so
+[SuperLU_DIST](https://github.com/xiaoyeli/superlu_dist) revision
+c0f64b8. This 
+requires a specific  Do not simply download the latest version of SuperLU_DIST. This will
 not work with most versions of PETSc.  
 
-
+  * Obtain the
+    [SuperLU_DIST](https://github.com/xiaoyeli/superlu_dist) by
+    cloning the tagged revision:
+    ```
+    git clone -b v6.1.1 https://github.com/xiaoyeli/superlu_dist
+    ```
+  * Edit `SRC\util.c` and comment out the include of `unistd.h`. It
+    should look like this
+    ```
+    #include <math.h>
+    /* #include <unistd.h> */
+    #include "superlu_ddefs.h"
+    ```
+  * Configure, build, and install:
+    ```
+    set CFLAGS=/DWIN32 /D_WINDOWS /W3 /D_CRT_SECURE_NO_WARNINGS
+    set CXXFLAGS=/DWIN32 /D_WINDOWS /W3 /D_CRT_SECURE_NO_WARNINGS
+    cmake -Wdev ^
+         -G "Visual Studio 14 2015 Win64" ^
+         -D CMAKE_INSTALL_PREFIX:PATH="%GridPACKDir%" ^
+         -D CMAKE_BUILD_TYPE:STRING=Release ^
+         -D enable_double:BOOL=ON ^
+         -D enable_openmp:BOOL=OFF ^
+         -D enable_tests:BOOL=OFF ^
+         -D enable_examples:BOOL=OFF ^
+         -D USE_XSDK_DEFAULTS:BOOL=TRUE ^
+         -D XSDK_ENABLE_Fortran:BOOL=FALSE ^
+         -D BUILD_SHARED_LIBS:BOOL=FALSE ^
+         -D TPL_ENABLE_BLASLIB:BOOL=OFF ^
+         -D TPL_ENABLE_COMBBLASLIB:BOOL=OFF ^
+         -D BLAS_LIBRARIES:STRING="%GridPACKDir%/lib/blas.lib;%GridPACKDir%/lib/libf2c.lib" ^
+         -D LAPACK_LIBRARIES:STRING="%GridPACKDir%/lib/lapack.lib" ^
+         -D TPL_PARMETIS_INCLUDE_DIRS:STRING="%GridPACKDir%/include" ^
+         -D TPL_PARMETIS_LIBRARIES:STRING="%GridPACKDir%/lib/parmetis.lib;%GridPACKDir%/lib/metis.lib" ^
+         ..
+    cmake --build . --config Release
+    cmake --build . --config Release --target install
+    ```
+    
 ## PETSc
 
-Use version 3.10.5.  Newer versions have trouble. 
+[PETSc](https://www.mcs.anl.gov/petsc/index.html) version 3.10.5 was
+used here.  .  Newer versions have trouble. 
+
+[PETSc](https://www.mcs.anl.gov/petsc/index.html) needs to be built
+within a [Cygwin](https://www.cygwin.com/) with the appropriate
+environment.  
+
+Notes:
+  * This mostly follows 
+    [these instructions](https://github.com/INMOST-DEV/INMOST/wiki/0206-Compilation-PETSc-Windows). 
+
 # Build GridPACK 
 
 
@@ -434,7 +524,8 @@ Use version 3.10.5.  Newer versions have trouble.
 # Notes
   * CMake refuses to use `/MD` with `try_compile()` and instead uses
     `/MDd`.  This requires the use of `CMAKE_USER_MAKE_RULES_OVERRIDE`
-    to change the `CMAKE_<lang>_DEBUG` flag initialization.  
+    to change the `CMAKE_<lang>_DEBUG` flag initialization.  This will
+    enable `FindPETSC` and `FindGA` to work.  
 
 [^1]: The value of an environment or batch script variable is obtained
 by placing the name between `%`. 
