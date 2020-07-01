@@ -1,3 +1,9 @@
+This describes building [GridPACK](https://www.gridpack.org/) on a
+specific system.  Perhaps, it will be a useful guide for building on
+another system.  
+
+
+
 # Key Things 
 
 Building [GridPACK](https://www.gridpack.org/) on Windows is not for
@@ -17,26 +23,28 @@ build [GridPACK](https://www.gridpack.org/) on Windows:
 
   * Make sure all code is compiled with the same compiler.  Even if
     you think only one version of MS Visual C++ is installed, there
-    may be different compiler versions. Need to make certain that that
-    the compiler `CL.EXE` is the same one that
+    may be different compiler (`CL.EXE`) versions. Make certain that
+    that the compiler `CL.EXE` is the same one that
     [CMake](https://cmake.org/) uses.  Make sure all the libraries are
     built with the same compiler.
     
   * Make sure all libraries are built with the same run time library
-    option. There are 6 run time libraries. Code cannot be linked
-    unless it all is built referencing the same run time library.  
+    option. For some good reason, surely, code referring to different
+    run time libraries cannot be linked together. Here, all code is
+    linked to the shared (non-debug) run time library, which means
+    code is compiled with the `/MD` option.
 
   * The build description here is that recorded when GridPACK was
     built on a single system.  Your system is different. Adjustments
-    will probably be required. 
+    will be required. 
     
-  * A Windows user account building and/or debugging programs may need to
-    have special permissions. Administrator privileges may also be
-    necessary. 
+  * A Windows user account building and/or debugging programs may need
+    to have special permissions ("Developer"?). Administrator
+    privileges may also be necessary for some tasks. 
     
-  * In these instructions, everything is done from the Command
-    Prompt. Open a 64-bit Visual Studio command prompt, which should
-    be available from the Start Menu. If your version of Visual Studio
+  * In these instructions, everything is done from a Command Prompt or
+    shell. Use a 64-bit Visual Studio command prompt, which should be
+    available from the Start Menu. If your version of Visual Studio
     has more than one type of Command Prompt, use the "Developer"
     prompt. You may need to open Command Prompts as administrator,
     depending on your installation and user account. To do this, mouse
@@ -48,10 +56,11 @@ build [GridPACK](https://www.gridpack.org/) on Windows:
   * **Disclaimer**: Some of the actions listed here may require
     Administrator privileges. Mistakes made with Administrator
     privileges can do serious damage to your system.  If you are
-    uncomfortable using Administrator privileges, don't. If you damage
-    your system, it is *your* fault.
+    uncomfortable using Administrator privileges, don't. Just walk
+    away. If you proceed and damage your system, it is *your* fault.
     
-  * **Disclaimer**: The writer is not a Windows developer.
+  * **Disclaimer**: The writer is not a Windows developer, and not
+    particularly knowledgeable about Windows programming.  
 
 # System Preparation
 
@@ -107,8 +116,7 @@ installed in the normal Windows way:
   * [Microsoft MPI](https://docs.microsoft.com/en-us/message-passing-interface/microsoft-mpi?redirectedfrom=MSDN)
 
     This appears to be the only modern MPI implementation available for
-    Windows. Download and install both
-    the .msi and .exe files.
+    Windows. Download and install both the .msi and .exe files.
     
   * Some software to unpack .zip, .gz, and tar archives. Commands to
     unpack all of these archives are available with
@@ -127,6 +135,7 @@ installed in the normal Windows way:
     Github repository.  It also supplies a Linux-like command prompt,
     that is easier to use than [Cygwin](https://www.cygwin.com)'s,
     with some necessary Linux commands, like `patch` and `tar`.
+[GridPACK](https://www.gridpack.org/)
 
 # Build System Description
 
@@ -141,6 +150,43 @@ necessary.
 ## Compiler Identification
 
 
+
+```
+C:\>cl
+Microsoft (R) C/C++ Optimizing Compiler Version 19.00.24210 for x64
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+usage: cl [ option... ] filename... [ /link linkoption... ]
+```
+
+
+```
+C:\>cmake --help
+Usage
+
+  cmake [options] <path-to-source>
+  cmake [options] <path-to-existing-build>
+  cmake [options] -S <path-to-source> -B <path-to-build>
+
+Specify a source directory to (re-)generate a build system for it in the
+current working directory.  Specify an existing build directory to
+re-generate its build system.
+
+Options
+[...]
+Generators
+
+The following generators are available on this platform (* marks default):
+  Visual Studio 16 2019        = Generates Visual Studio 2019 project files.
+                                 Use -A option to specify architecture.
+  Visual Studio 15 2017 [arch] = Generates Visual Studio 2017 project files.
+                                 Optional [arch] can be "Win64" or "ARM".
+* Visual Studio 14 2015 [arch] = Generates Visual Studio 2015 project files.
+                                 Optional [arch] can be "Win64" or "ARM".
+  Visual Studio 12 2013 [arch] = Generates Visual Studio 2013 project files.
+                                 Optional [arch] can be "Win64" or "ARM".
+[...]
+```
 
 # Build Prerequisite Libraries
 
@@ -228,6 +274,9 @@ necessary.
 
 Notes:
 
+  * Using `runtime-link=shared` causes Boost code to be built with
+    `/MD`.
+    
   * Boost decorates the library names with the compiler version, so
     explicitly specify the compiler and make sure that's the compiler
     you use for GridPACK. If multiple compilers are available, it is
@@ -235,25 +284,122 @@ Notes:
     by adding an option like `-toolchain=msvc-11.0` to the `.\b2`
     arguments. 
     
+  * This version of Boost built out of the box without difficulty.  
+
   * Some references:
-    * [A pretty complete set of instructions for building Boost on Windows with MPI](https://stackoverflow.com/questions/26147564/how-to-build-boost-mpi-for-ms-mpi-with-visual-studio-2012) 
+    * [A pretty complete, but old, set of instructions for building Boost on Windows with MPI](https://stackoverflow.com/questions/26147564/how-to-build-boost-mpi-for-ms-mpi-with-visual-studio-2012) 
     * [Official Boost build instructions](https://www.boost.org/doc/libs/1_61_0/more/getting_started/windows.html).
         
 ## Global Arrays
 
-
+ * [Global Arrays](https://hpc.pnl.gov/globalarrays/) is built using
+   [CMake](https://cmake.org/). The CMake configuration in the
+   [current GA repository](https://github.com/GlobalArrays/ga) does
+   not work without a Fortran compiler (at the time of writing).
+   
+   The fixed GA source can be obtained from an
+   [alternate repository](https://github.com/wperkins/ga) 
+   ``` 
+   git clone https://github.com/wperkins/ga.git 
+   ```
+   This will probably have to be executed in the GIT shell.  
+   
+ * Make a build directory, configure, build, and install:
+   ```
+   mkdir ga\build
+   cd ga\build
+   cmake -Wdev --debug-trycompile ^
+       -D BUILD_SHARED_LIBS:BOOL=OFF ^
+       -G "Visual Studio 14 2015 Win64" ^
+       -D ENABLE_I8:BOOL=No ^
+       -D ENABLE_BLAS:BOOL=No ^
+       -D ENABLE_FORTRAN:BOOL=No ^
+       -D ENABLE_CXX:BOOL=Yes ^
+       -D GA_RUNTIME:STRING=MPI_TS ^
+       -D CMAKE_INSTALL_PREFIX:PATH="C:\Users\D3G096\gridpack" ^
+       ..
+   cmake --build . --config Release
+   cmake --build . --config Release --target install
+   ```
 
 ## METIS and ParMETIS
 
+  * Get the official distribution from
+    [here](http://glaros.dtc.umn.edu/gkhome/fetch/sw/parmetis/parmetis-4.0.3.tar.gz). Unpack
+    the archive in the source directory.  The
+    source distribution needs to modified to  
+     * have CMake look for MPI in the correct way
+     * set the real type size
+     * make sure <tt>metis.h</tt> is installed
+     * deal with the lack of `rint()` on with later versions of MSVC.
+   There is a patch in the
+   [GridPACK source repository](https://github.com/wperkins/GridPACK/blob/windoze2/gridpack/scripts/petsc/windows/parmetis-patch.txt).
+   This patch can be applied by using the `patch` command within the
+   GIT shell:
+   ```
+   cd parmetis-4.0.3/
+   patch -p1 < .../parmetis-patch.txt
+   ```
+   
+  * Configure, build, and install
+    ```
+    cmake ^
+     -G "Visual Studio 14 2015 Win64" ^
+     -D BUILD_SHARED_LIBS:BOOL=NO ^
+     -D METIS_INSTALL:BOOL=YES ^
+     -D CMAKE_INSTALL_PREFIX:PATH=%GridPACKDir% ^
+     ..
+    cmake --build . --config Release
+    cmake --build . --target install --config Release
+    ```
+
+
 ## Required PETSc Dependencies
 
-On Linux/UNIX platforms, one would just have PETSc download and build its
-dependencies during configuration.  Apparently the PETSc configuration
-`--download` options do not work on Windows, however. Consequently,
-those dependencies must be built individually.
+Ordinarily, several packages used by GridPACK can be built by having
+PETSc download and build them as part of the PETSc
+build. Unfortunately, while this works quite well on the Linux OS, it
+does not work in many cases for Windows. Consequently, these packages
+must be downloaded and built separately. Note that the builds below
+all assume that you are calling the CMake command in a separate
+directory, below the main library directory. 
 
 ### BLAS and LAPACK (CLAPACK)
+
+Some implementation of BLAS/LAPACK is required for PETSc and some
+other libraries. The implementation described here was chosen because
+it does not require a Fortran compiler.  It is apparently ''really''
+slow.  It will probably be necessary to install Intel compilers and
+MKL in order to get improvement in speed.  The Windows port of CLAPACK
+is described [here](http://icl.cs.utk.edu/lapack-for-windows/clapack).
+
+  * Get the source
+    [here](http://icl.cs.utk.edu/lapack-for-windows/clapack/clapack-3.2.1-CMAKE.tgz).
+   
+  * Configure, build, and install
+    ```
+    cd clapack-3.2.1-CMAKE
+    mkdir build
+    cd build
+    set CFLAGS="/MD"
+    set CXXFLAGS="/MD"
+    cmake -Wdev --debug-trycompile ^
+        -D BUILD_SHARED_LIBS:BOOL=OFF ^
+        -G "Visual Studio 14 2015 Win64" ^
+        -D CMAKE_INSTALL_PREFIX:PATH="%GridPACKDir%" ^
+        ..
+    cmake --build . --config Release
+    cmake --build . --config Release --target install
+    ```
+    
 ### Suitesparse
+
+The [Suitesparse](http://faculty.cse.tamu.edu/davis/suitesparse.html)
+provides the KLU serial direct sparse linear solver, which is a good
+choice for some GridPACK applications.  Obtain the source for a
+variant suitable for Windows 
+[here](https://github.com/jlblancoc/suitesparse-metis-for-windows).
+
 ### SuperLU_DIST
 
  [SuperLU_DIST]() is needed so a parallel direct linear solver is avaialble
@@ -266,8 +412,12 @@ not work with most versions of PETSc.
 Use version 3.10.5.  Newer versions have trouble. 
 # Build GridPACK 
 
+
+
 # Notes
-  * CMake refuses to use 
+  * CMake refuses to use `/MD` with `try_compile()` and instead uses
+    `/MDd`.  This requires the use of `CMAKE_USER_MAKE_RULES_OVERRIDE`
+    to change the `CMAKE_<lang>_DEBUG` flag initialization.  
 
 [^1]: The value of an environment or batch script variable is obtained
 by placing the name between `%`. 
