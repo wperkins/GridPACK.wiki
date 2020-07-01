@@ -507,16 +507,106 @@ not work with most versions of PETSc.
 ## PETSc
 
 [PETSc](https://www.mcs.anl.gov/petsc/index.html) version 3.10.5 was
-used here.  .  Newer versions have trouble. 
-
-[PETSc](https://www.mcs.anl.gov/petsc/index.html) needs to be built
+used here.  [PETSc](https://www.mcs.anl.gov/petsc/index.html) needs to be built
 within a [Cygwin](https://www.cygwin.com/) with the appropriate
-environment.  
+environment.  Note that Cygwin file paths are different from Windows
+paths. This requires some attention.  
+
+  * Download the code from [here](https://www.mcs.anl.gov/petsc/download/index.html) and unpack.
+  * Open `...\src\mat\order\amd\amd.c` in an editor and change this
+    line
+    ```
+    tval = (PetscBool)Control[AMD_AGGRESSIVE]; 
+    ```
+    to
+    ```
+    if (Control[AMD_AGGRESSIVE]) tval = PETSC_TRUE;
+    else tval = PETSC_FALSE;
+    ```
+  * Start a developer Command Prompt and set the `PATH` environment
+    variable as above.
+  * Start a minimal [Cygwin](https://www.cygwin.com/) shell
+    ```
+    C:\cygwin64\bin\mintty.exe
+    ```
+    This will start a new window running the Cygwin shell. 
+  * In the Cygwin shell,
+    ```
+    /usr/bin/bash -l
+    ```
+    will make the needed Cygwin commands available.  
+  * Configure:
+    ```
+    prefix="/cygdrive/c/Users/D3G096/gridpack"
+    export PETSC_DIR="${prefix}/src/petsc-3.10.5"
+    python ./configure \
+        PETSC_ARCH=mswin-c++-real \
+        --with-cc="win32fe cl" --with-fc=0 --with-cxx="win32fe cl" \
+        --with-clanguage=c++ \
+        --with-cxx-dialect=C++11 \
+        --with-c++-support=1 \
+        --with-precision=double \
+        --with-scalar-type=real \
+        --with-shared-libraries=0 \
+        --with-debugging=0 \
+        --with-mpi-include='[/cygdrive/c/PROGRA~2/MIA713~1/MPI/Include,/cygdrive/c/PROGRA~2/MIA713~1/MPI/Include/x64]' \
+        --with-mpi-include=/cygdrive/c/Program\ Files\ \(x86\)/Microsoft\ SDKs/MPI/Include \
+        --with-mpi-lib=['/cygdrive/c/Program\ Files\ \(x86\)/Microsoft\ SDKs/MPI/Lib/x64/msmpi.lib'] \
+        --with-mpiexec='/cygdrive/c/Program\ Files/Microsoft\ MPI/Bin/mpiexec.exe' \
+        --with-blaslapack-lib=[$prefix/lib/lapack.lib,$prefix/lib/blas.lib,$prefix/lib/libf2c.lib] \
+        --with-metis=1 \
+        --with-metis-include=${prefix}/include \
+        --with-metis-lib=[${prefix}/lib/metis.lib] \
+        --with-parmetis=1 \
+        --with-parmetis-include=${prefix}/include \
+        --with-parmetis-lib=[${prefix}/lib/parmetis.lib] \
+        --with-suitesparse=1 \
+        --with-suitesparse-include="${prefix}/include/suitesparse" \
+        --with-suitesparse-lib=[${prefix}/lib/libumfpack.lib,${prefix}/lib/libamd.lib,${prefix}/lib/libbtf.lib,${prefix}/lib/libcamd.lib,${prefix}/lib/libccolamd.lib,${prefix}/lib/libcolamd.lib,${prefix}/lib/libcholmod.lib,${prefix}/lib/libcxsparse.lib,${prefix}/lib/libklu.lib,${prefix}/lib/libspqr.lib,${prefix}/lib/libldl.lib,${prefix}/lib/suitesparseconfig.lib] \
+        --with-superlu_dist=1 \
+        --with-superlu_dist-include="${prefix}/include" \
+        --with-superlu_dist-lib="${prefix}/lib/superlu_dist.lib" \
+        CFLAGS="-O2 -MD -wd4996" \
+        CXXFLAGS="-O2 -MD -wd4996 -EHsc"
+    ```
+    Some notes on this configuration
+      * Set `PETSC_DIR` to the directory where the PETSc source
+        archive was unpacked.
+      * The `-EHsc` flag is to enable C++ exceptions. 
+      * The `--with-clanguage=c++` option is necessary because PETSc C
+        code requires C99 and MSVC does not support that.
+      * Change '--with-scalar-type=real' to
+        '--with-scalar-type=complex' to build PETSc using complex
+        numbers (change the PETSC_ARCH variable accordingly ).
+      * Note format of file paths and how some are mangled.  Spaces or
+        special (to Cygwin) characters in paths can cause trouble. If
+        problems are encountered, paths can be converted to Linux-type
+        directory names by using the `cygpath` command inside the
+        Cygwin shell. Type 
+        ```
+        cygpath -d "C:\Program Files (x86)\Microsoft SDKs\MPI\Include" 
+        ```
+        to get 
+        ```
+        C:\PROGRA~2\MIA713~1\MPI\Include
+        ```
+        and use this name for any configure options that have a path
+        listing.
+  * Build
+    ```
+    make PETSC_DIR=$PETSC_DIR PETSC_ARCH=mswin-c++-real all
+    ```
+  * Check
+    ```
+    make PETSC_DIR=$PETSC_DIR PETSC_ARCH=mswin-c++-real check
+    ```
 
 Notes:
   * This mostly follows 
     [these instructions](https://github.com/INMOST-DEV/INMOST/wiki/0206-Compilation-PETSc-Windows). 
-
+  * The official instructions for building PETSc on Windows are
+    [here](https://www.mcs.anl.gov/petsc/documentation/installation.html#windows). 
+    
 # Build GridPACK 
 
 
